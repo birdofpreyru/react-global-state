@@ -1,10 +1,13 @@
 # useSsrContext()
 ```tsx
-import { useSsrContext } from '@dr.pogodin/react-global-state';
+import { type SsrContext, useSsrContext } from '@dr.pogodin/react-global-state';
 
-function useSsrContext<StateT>(
-  throwWithoutSsrContext = true,
-): SsrContext<StateT> | undefined;
+function useSsrContext<SsrContextT extends SsrContext<unknown>>(
+  throwWithoutSsrContext?: true,
+): SsrContextT;
+function useSsrContext<SsrContextT extends SsrContext<unknown>>(
+  throwWithoutSsrContext?: boolean,
+): SsrContextT | undefined;
 ```
 Gets [SsrContext] object (the server-side rendering context, which is used to
 pass global-state-related data between rendering iterations).
@@ -42,6 +45,7 @@ prefixed by `use`), thus we prefer to name and treat it as a regular hook.
 ## Generic Parameters
 [StateT]: #state-type
 - `StateT` <Link id="state-type" /> &mdash; The type of global state content.
+- `SsrContextT` &mdash; The [SsrContext] type, including any custom fields.
 
 ## Arguments
 - `throwWithoutSsrContext` &mdash; **boolean** &mdash; If _true_ (default) this
@@ -50,8 +54,9 @@ prefixed by `use`), thus we prefer to name and treat it as a regular hook.
   no parent [GlobalStateProvider] (hence no global state) is found.
 
 ## Result
-Returns [SsrContext]&lt;[StateT]&gt object, or _undefined_
-(if `throwWithoutSsrContext` set _false_, and there is no [SsrContext]).
+The default call and `useSsrContext(true)` return a defined [SsrContext] or
+throw. With `false`, a missing context returns `undefined`. When the flag is
+a dynamic boolean, TypeScript keeps `undefined` in the return type.
 
 :::caution
 This function throws in these cases:

@@ -43,9 +43,18 @@ export function useSsrContext<
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
   SsrContextT extends SsrContext<unknown>,
 >(
+  throwWithoutSsrContext?: true,
+): SsrContextT;
+export function useSsrContext<
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
+  SsrContextT extends SsrContext<unknown>,
+>(
+  throwWithoutSsrContext?: boolean,
+): SsrContextT | undefined;
+export function useSsrContext(
   throwWithoutSsrContext = true,
-): SsrContextT | undefined {
-  const { ssrContext } = useGlobalStateObject<SsrContextT['state'], SsrContextT>();
+): SsrContext<unknown> | undefined {
+  const { ssrContext } = useGlobalStateObject<unknown>();
   if (!ssrContext && throwWithoutSsrContext) {
     throw new Error('No SSR context found');
   }
