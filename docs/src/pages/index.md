@@ -7,8 +7,8 @@
 
 **React Global State** is a state of the art library for the global state and
 asynchronous data management in [React] applications, powered by [hooks] and
-[Context API]. It is simple, efficient, and features a full SSR (server-side
-rendering) support.
+[Context API]. It is simple, efficient, and features a full server-side
+rendering (SSR) support.
 
 [![Sponsor via GitHub](https://raw.githubusercontent.com/birdofpreyru/react-global-state/master/.README/sponsor-github.svg)](https://github.com/sponsors/birdofpreyru)
 &zwnj; &zwnj; &zwnj;
@@ -18,9 +18,7 @@ rendering) support.
 [![Avatar](https://avatars.githubusercontent.com/u/105554941?v=4&s=36)](https://github.com/lixiang-coder)
 [![Avatar](https://avatars.githubusercontent.com/u/20144632?v=4&s=36)](https://github.com/birdofpreyru)
 
-## Motivation (JavaScript)
-
-_**TypeScript**-specific nuances are explained in the next section._
+## Motivation
 
 The motivation and vision behind this project is to bring to the table all
 useful features of [Redux], without related development overheads, like
@@ -28,84 +26,37 @@ the amount of necessary boilerplate code, and the efforts needed to design
 and maintain actions and reducers.
 
 With this library, the introduction of a datum (data piece), shared across
-different application components, is as easy as using the local React state:
+different application components is as easy as using the local React state:
 
-
-```jsx
+```jsx title="Global state access &mdash; Simple example in plain JavaScript."
 function SampleReactComponent() {
   const [data, setData] = useGlobalState('data.storage.path', initialValue);
 
-  /* `data` value can be updating by calling `setData(newData)` anywhere inside
-   * the component code, including inside hooks like `useEffect(..)` or some
-   * event handlers. */
+  // The `data` value can be updated by calling `setData(newData)` anywhere
+  // inside the component code, including inside hooks like `useEffect(..)`
+  // or some event handlers.
 
   return /* Some JSX markup. */;
 }
 ```
 
-Relying on async data, _e.g._ loading into the state data from a 3-rd party API,
-is the same easy:
+When used with TypeScript, this library allows to specify the exact shape of
+the global state, and it is able to statically evaluate the type of value at
+the given global state path, if the path has a _string literal type_. When
+the given path cannot be evaluated, or does not correspond to a valid path
+within the defined global state, the library forbids to access it (_via_
+a compile-time error), but it allows to override it by explicitly enforcing
+the type of value at the given path (at the runtime, the library simply
+creates new paths within the global state, if necessary).
 
-```jsx
-async function loader() {
-
-  /* Some async operation to get data, like a call to a 3-rd party API. */
-
-  return data;
-}
-
-function SampleReactComponent() {
-  const { data, loading, timestamp } = useAsyncData('data.envelope.path', loader);
-
-  /* `data` holds the data loaded into the global state, if they are fresh enough;
-   * `loading` signals that data loading (or silent re-loading) is in-progress;
-   * `timestamp` is the timestamp of currently loaded `data`. */
-
-  return /* Some JSX markup. */
-}
-```
-&uArr; _Behind the scene, the library takes care about updating the component
-when the data loading starts and ends, also about the timestamps, automatic
-reloading, and garbage collection of aged data._
-
-Related closely to async data is the server-side rendering (SSR). This library
-takes it into account, and provides a flexible way to implement SSR with loading
-of some, or all async data at the server side.
-
-## Motivation (TypeScript)
-
-As many real-world projects nowadays are developed in TypeScript (justified so,
-or for all wrong reasons), a&nbsp;good JavaScript library has support TypeScript,
-and take a full advantage of its features, when available. It is worth reminding,
-TypeScript does _static, compile-time type-checks_, thus we cannot, and are not
-aiming to use its features for an exhaustive global state validation, casting,
-_etc._, which would require dedicated runtime features, and goes beyond
-the (current) scope of our library. We rather have the following aims with our
-TypeScript support:
-
-- In cases when static typing with TypeScript is able to evaluate the exact type
-  of value on a given global state path, we want to use it for type checks.
-
-- In cases when TypeScript is not able to evaluate, or is wrong about the exact
-  type of value on a given global state path, we want to be able to force it to
-  assume the type we need, whether it is correct or wrong.
-
-- We want to have it very clear from the code, whether TypeScript's type
-  resolution checked, and verified a value type, or wether we forced it under
-  our own responsibility.
-
-Regarding the evaluation of exact value type on a given global state path,
-TypeScript is able to do it when the path string type can be reduced to
-a _string literal type_, that describes a valid global state path,
-and the type of global state is well-defined along that path. For example:
-
-```ts
+```ts title="Global state access &mdash; TypeScript example."
 import { type ForceT, withGlobalStateType } from '@dr.pogodin/react-global-state';
 
+// Example state shape.
 type StateT = { some: { path: string }};
 
 // This call returns a set of React components and hooks "locked-in" into
-// the same specified state path.
+// the same, specified global state shape.
 const { useGlobalState } = withGlobalStateType<StateT>();
 
 function SampleReactComponent() {
@@ -115,10 +66,10 @@ function SampleReactComponent() {
   const [dataA, setDataA] = useGlobalState('some.path');
 
   // This will report a TypeScript error: "unknown.path" is not a correct path
-  // inside our `StateT` type, and thus our library (in TS), by default, rejects
-  // to write/read it, although for its runtime implementation it is a legit
-  // operation: in the first call to an unknown path, the given initial value,
-  // `123`, will be written to that state path, then any hook related to that
+  // inside our `StateT`, and thus our library, by default, rejects to write/read
+  // it, although for its runtime implementation it is a legit operation:
+  // in the first call to an unknown path, the given initial value,
+  // 123, will be written to that state path, then any hook related to that
   // path will work as usual. This default TS behavior is on purpose, to make
   // its clear that TS does not know given path (the type of value on that path),
   // and thus the user must force it, if he is sure about it.
@@ -131,9 +82,37 @@ function SampleReactComponent() {
 }
 ```
 
-Here is a brief exampe of async data loading with TS-flavour of this library:
+Relying on async data, _i.e._ loading into the global state data from
+a 3-rd party API, is similarly easy:
 
-```ts
+```jsx title="Async data use &mdash; Simple example in plain JavaScript."
+async function loader() {
+
+  // Some async operation to get data, like a call to a 3-rd party API.
+
+  return data;
+}
+
+function SampleReactComponent() {
+  const { data, loading, timestamp } = useAsyncData('data.envelope.path', loader);
+
+  // `data` holds the data loaded into the global state, if they are fresh enough;
+  // `loading` signals that data loading (or silent re-loading) is in-progress;
+  // `timestamp` is the timestamp of currently loaded `data`.
+
+  return /* Some JSX markup. */
+}
+```
+&uArr; _Behind the scene, the library takes care about updating the component
+when the data loading starts and ends, also about the timestamps, automatic
+re-loading, and garbage collection of aged data; note &mdash; if several components
+with useAsyncData() hook for the same path are rendered at the same time,
+the library will fire the loader() just once, store obtained data into the global
+state, and thus make them available for all components depending on them._
+
+Here is a brief exampe of async data loading with TypeScript:
+
+```ts title="Async data use &mdash; TypeScript example."
 import {
   type AsyncDataEnvelopeT,
   type ForceT,
@@ -145,7 +124,7 @@ import {
 type StateT = { some: { path: AsyncDataEnvelopeT<string> }};
 
 // This call returns a set of React components and hooks "locked-in" into
-// the same specified state path.
+// the same, specified global state shape.
 const { useAsyncData } = withGlobalStateType<StateT>();
 
 async function loader(): string {
@@ -162,7 +141,6 @@ async function numberLoader(): number {
   return 123;
 }
 
-
 function SampleReactComponent() {
   // This works, and automatically deduces the correct `data` type as `string`.
   const { data, loading, timestamp } = useAsyncData('some.path', loader);
@@ -173,14 +151,15 @@ function SampleReactComponent() {
   const { data, loading, timestamp } = useAsyncData('some.path', numberLoader);
 
   // We can force a number, though, if we are sure about it.
-  // NOTE: The "1" as the first generic parameter is just a "switch" value
-  // enabling this overload of the hook, it has nothing to do with the "number"
-  // type of data we are forcing here.
   const { data, loading, timer } = useAsyncData<ForceT, number>('some.path', numberLoader);
 
   return /* Some JSX markup. */
 }
 ```
+
+Related closely to async data is the server-side rendering (SSR). This library
+takes it into account, and provides a flexible way to implement SSR with loading
+of some, or all async data at the server side &mdash; see [Advanced SSR Setup].
 
 ## Further Reading
 - [Getting Started](/docs/tutorials/getting-started)
@@ -257,13 +236,12 @@ function SampleReactComponent() {
   a reasonable adoption by 3rd party developers, and any API improvements that
   may come out of community experience.
 
-[Context API]: https://reactjs.org/docs/context.html
-[functional updates]: https://reactjs.org/docs/hooks-reference.html#functional-updates
-[Hooks]: https://reactjs.org/docs/hooks-intro.html
-[lazy initial state]: https://reactjs.org/docs/hooks-reference.html#functional-updates
-[React]: https://reactjs.orgs
+[Advanced SSR Setup]: /docs/tutorials/getting-started#advanced-ssr-setup
+[Context API]: https://react.dev/learn/passing-data-deeply-with-context
+[Hooks]: https://react.dev/reference/react/hooks
+[React]: https://react.dev
 [Redux]: https://redux.js.org
 [useAsyncCollection()]: /docs/api/hooks/useasynccollection
 [useAsyncData()]: /docs/api/hooks/useasyncdata
 [useGlobalState()]: /docs/api/hooks/useglobalstate
-[useState()]: https://reactjs.org/docs/hooks-reference.html#usestate
+[useState()]: https://react.dev/reference/react/useState
