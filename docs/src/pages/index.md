@@ -12,6 +12,10 @@ rendering) support.
 
 [![Sponsor](../../../.README/sponsor.svg)](https://github.com/sponsors/birdofpreyru)
 
+### [Contributors](https://github.com/birdofpreyru/react-global-state/graphs/contributors)
+[![](https://avatars.githubusercontent.com/u/105554941?v=4&s=36)](https://github.com/lixiang-coder)
+[![](https://avatars.githubusercontent.com/u/20144632?v=4&s=36)](https://github.com/birdofpreyru)
+
 ## Motivation (JavaScript)
 
 _**TypeScript**-specific nuances are explained in the next section._
