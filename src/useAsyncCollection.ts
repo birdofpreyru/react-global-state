@@ -356,7 +356,8 @@ function useAsyncCollection<
   });
 
   const [localState] = useGlobalState<
-    ForceT, Record<string, AsyncDataEnvelopeT<DataT>>
+    ForceT,
+    Record<string, AsyncDataEnvelopeT<DataT>>
   >(path, {});
 
   const ref = useRef<CurrentT<DataT, IdT>>(null);

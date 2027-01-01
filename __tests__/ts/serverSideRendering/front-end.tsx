@@ -57,11 +57,11 @@ afterEach(() => {
 });
 
 test('Scene test in the front-end mode', async () => {
-  scene = mount((
+  scene = mount(
     <GlobalStateProvider initialState={undefined}>
       <Scene />
-    </GlobalStateProvider>
-  ));
+    </GlobalStateProvider>,
+  );
   scene.snapshot();
   await act(async () => {
     await mockTimer(100);
@@ -131,14 +131,14 @@ describe('Test `useSsrContext()` function', () => {
       }
     }
 
-    scene = mount((
+    scene = mount(
       <GlobalStateProvider
         initialState={undefined}
         ssrContext={new SceneSsrContext('Dummy SSR Context')}
       >
         <SceneUsingSsrContext />
-      </GlobalStateProvider>
-    ));
+      </GlobalStateProvider>,
+    );
     scene.snapshot();
   });
 
@@ -146,11 +146,11 @@ describe('Test `useSsrContext()` function', () => {
     console.error = () => undefined;
     let message;
     try {
-      mount((
+      mount(
         <GlobalStateProvider initialState={undefined}>
           <SceneUsingSsrContext />
-        </GlobalStateProvider>
-      ));
+        </GlobalStateProvider>,
+      );
     } catch (error) {
       ({ message } = error as Error);
     }
@@ -158,11 +158,11 @@ describe('Test `useSsrContext()` function', () => {
   });
 
   test('Get SSR context when does not exist, but no throw is opted in', () => {
-    scene = mount((
+    scene = mount(
       <GlobalStateProvider initialState={undefined}>
         <SceneUsingSsrContext throwWithoutSsrContext={false} />
-      </GlobalStateProvider>
-    ));
+      </GlobalStateProvider>,
+    );
     scene.snapshot();
   });
 });

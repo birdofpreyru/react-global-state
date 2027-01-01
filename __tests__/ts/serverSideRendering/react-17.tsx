@@ -54,11 +54,11 @@ afterEach(() => {
 });
 
 test('Naive server-side rendering', () => {
-  const render = ReactDOM.renderToString((
+  const render = ReactDOM.renderToString(
     <GlobalStateProvider initialState={undefined}>
       <Scene />
-    </GlobalStateProvider>
-  ));
+    </GlobalStateProvider>,
+  );
   expect(render).toMatchSnapshot();
 });
 
@@ -72,14 +72,14 @@ async function serverSideRender(): Promise<string> {
   const ssrContext = new SsrContext({});
 
   for (; ssrRound < 10; ssrRound += 1) {
-    render = ReactDOM.renderToString((
+    render = ReactDOM.renderToString(
       <GlobalStateProvider
         initialState={ssrContext.state}
         ssrContext={ssrContext}
       >
         <Scene />
-      </GlobalStateProvider>
-    ));
+      </GlobalStateProvider>,
+    );
     if (ssrContext.dirty) {
       await Promise.allSettled(ssrContext.pending);
     } else break;

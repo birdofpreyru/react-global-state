@@ -40,11 +40,11 @@ afterEach(() => {
 
 test('Naive server-side rendering', () => {
   Lib = require('build');
-  const render = ReactDOM.renderToString((
+  const render = ReactDOM.renderToString(
     <Lib.GlobalStateProvider>
       <Scene />
-    </Lib.GlobalStateProvider>
-  ));
+    </Lib.GlobalStateProvider>,
+  );
   expect(render).toMatchSnapshot();
 });
 
@@ -57,14 +57,14 @@ async function serverSideRender() {
   serverSideRender.round = 0;
   const ssrContext = { state: {} };
   for (; serverSideRender.round < 10; serverSideRender.round += 1) {
-    render = ReactDOM.renderToString((
+    render = ReactDOM.renderToString(
       <Lib.GlobalStateProvider
         initialState={ssrContext.state}
         ssrContext={ssrContext}
       >
         <Scene />
-      </Lib.GlobalStateProvider>
-    ));
+      </Lib.GlobalStateProvider>,
+    );
     if (ssrContext.dirty) {
       await Promise.allSettled(ssrContext.pending);
     } else break;

@@ -142,7 +142,9 @@ export function loadAsyncData<
   StateT,
   PathT extends null | string | undefined,
   DataT extends DataInEnvelopeAtPathT<
-    StateT, PathT> = DataInEnvelopeAtPathT<StateT, PathT>,
+    StateT,
+    PathT
+  > = DataInEnvelopeAtPathT<StateT, PathT>,
 >(
   path: PathT,
   loader: AsyncDataLoaderT<DataT>,
@@ -260,7 +262,9 @@ function useAsyncData<
   PathT extends null | string | undefined,
 
   DataT extends DataInEnvelopeAtPathT<
-    StateT, PathT> = DataInEnvelopeAtPathT<StateT, PathT>,
+    StateT,
+    PathT
+  > = DataInEnvelopeAtPathT<StateT, PathT>,
 >(
   path: PathT,
   loader: AsyncDataLoaderT<DataT>,
@@ -365,9 +369,9 @@ function useAsyncData<DataT>(
     return () => {
       if (!disabled) {
         const state2: AsyncDataEnvelopeT<DataT> = globalState.get<
-          ForceT, AsyncDataEnvelopeT<DataT>>(
-          path,
-        );
+          ForceT,
+          AsyncDataEnvelopeT<DataT>
+        >(path);
         if (
           state2.numRefs === 1
           && garbageCollectAge < Date.now() - state2.timestamp
@@ -402,7 +406,9 @@ function useAsyncData<DataT>(
   useEffect(() => {
     if (!disabled) {
       const state2: AsyncDataEnvelopeT<DataT> = globalState.get<
-        ForceT, AsyncDataEnvelopeT<DataT>>(path);
+        ForceT,
+        AsyncDataEnvelopeT<DataT>
+      >(path);
 
       const { deps } = options;
       if (
@@ -463,7 +469,9 @@ export interface LoadAsyncDataI<StateT> {
   <
     PathT extends null | string | undefined,
     DataT extends DataInEnvelopeAtPathT<
-      StateT, PathT> = DataInEnvelopeAtPathT<StateT, PathT>,
+      StateT,
+      PathT
+    > = DataInEnvelopeAtPathT<StateT, PathT>,
   >(
     path: PathT,
     loader: AsyncDataLoaderT<DataT>,

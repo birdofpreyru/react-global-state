@@ -48,11 +48,11 @@ afterEach(() => {
 });
 
 test('Scene test in the front-end mode', async () => {
-  scene = mount((
+  scene = mount(
     <GlobalStateProvider>
       <Scene />
-    </GlobalStateProvider>
-  ));
+    </GlobalStateProvider>,
+  );
   scene.snapshot();
   await act(async () => {
     await mockTimer(100);
@@ -107,11 +107,11 @@ describe('Test `useSsrContext()` function', () => {
   });
 
   test('Get SSR context when exists', () => {
-    scene = mount((
+    scene = mount(
       <GlobalStateProvider ssrContext={{ key: 'Dummy SSR Context' }}>
         <SceneUsingSsrContext />
-      </GlobalStateProvider>
-    ));
+      </GlobalStateProvider>,
+    );
     scene.snapshot();
   });
 
@@ -119,11 +119,11 @@ describe('Test `useSsrContext()` function', () => {
     console.error = () => null;
     let message;
     try {
-      mount((
+      mount(
         <GlobalStateProvider>
           <SceneUsingSsrContext />
-        </GlobalStateProvider>
-      ));
+        </GlobalStateProvider>,
+      );
     } catch (error) {
       ({ message } = error);
     }
@@ -131,11 +131,11 @@ describe('Test `useSsrContext()` function', () => {
   });
 
   test('Get SSR context when does not exist, but no throw is opted in', () => {
-    scene = mount((
+    scene = mount(
       <GlobalStateProvider>
         <SceneUsingSsrContext throwWithoutSsrContext={false} />
-      </GlobalStateProvider>
-    ));
+      </GlobalStateProvider>,
+    );
     scene.snapshot();
   });
 });
